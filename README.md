@@ -137,10 +137,7 @@ to turn it off.
 
 ## Contributing
 
-There's a secret scanner, and it exists because I nearly published my own
-capability token. The generated webhook file embeds it, so it's gitignored — but
-there was a base64 copy of the same file under a different name that wasn't. Same
-secret, different coat.
+Run the secret scanner before opening a PR:
 
 ```bash
 ./scripts/check-secrets.sh --all
@@ -149,7 +146,14 @@ ln -sf ../../scripts/check-secrets.sh .git/hooks/pre-commit
 
 It catches Twilio SIDs, credential assignments, real phone numbers (the reserved
 fiction ranges are fine), absolute home paths, and base64 blobs that decode to any
-of the above. Please run it before opening a PR.
+of the above.
+
+That last one is the reason it decodes rather than just pattern-matching. This
+repo generates `webhook/api/sms.js` with a live capability token compiled in, so
+the file is gitignored — but gitignoring a file does nothing about a copy of it
+encoded under a different name. Deploy artefacts, backups and `.b64` dumps are all
+the same secret wearing a different coat, and a plain grep sails straight past
+them.
 
 If you add a verb, keep it read-only or stop-shaped. The security model leans on
 that, and a `DEPLOY` verb would make a phone number the only thing standing
