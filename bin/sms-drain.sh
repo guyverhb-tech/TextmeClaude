@@ -5,7 +5,7 @@
 # validates and acks. This polls the log, so a reply sent while the laptop was
 # shut is processed on wake, in order, exactly once.
 #
-#   launchd runs this every 60s (com.henry.claude.sms-drain)
+#   launchd runs this every 60s (com.textmeclaude.drain)
 #   sms-drain.sh --once     # manual run
 #   sms-drain.sh --status   # cursor + last log lines
 #

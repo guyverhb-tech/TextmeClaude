@@ -3,14 +3,14 @@
 // Security model, in order:
 //   1. Capability URL — Twilio is configured with ?k=<random 192-bit token>;
 //      anything else 404s before touching logic.
-//   2. Sender/receiver allowlist — SHA-256 of exactly one From (Henry) and one
-//      To (our Twilio number), compared in constant time. Anyone else gets an
+//   2. Sender/receiver allowlist — SHA-256 of exactly one From (the owner) and one
+//      To (the bridge number), compared in constant time. Anyone else gets an
 //      empty 204: no reply, no error detail, nothing to pump.
 //   3. X-Twilio-Signature validation — arms itself when TWILIO_AUTH_TOKEN is
 //      set in the project env; until then layers 1–2 carry it.
 //
 // Replies here are TwiML, which can only ever go back to the inbound From —
-// and From must hash-match Henry. Outbound REST sends live in
+// and From must hash-match the owner. Outbound REST sends live in
 // ~/.claude/bin/sms-send.sh with To pinned. There is no path from this
 // function to an attacker-chosen destination number.
 //
@@ -67,11 +67,17 @@ export default async function handler(req, res) {
     return res.status(204).end();
   }
 
+  // The ack has to match what the poller will actually do, otherwise it tells
+  // you your text was filed away when it is about to stop a running job.
   const verb = (body.split(/\s+/)[0] || '').toUpperCase();
-  const reply =
-    verb === 'R' || verb === 'RESUME'
-      ? 'Got it — Claude will pick this up next drain (~1 min if the laptop is awake, on wake otherwise) and text you a status.'
-      : 'Noted for Claude — it lands in the inbox for the next session.';
+  const KNOWN = new Set([
+    'R', 'RESUME', 'KILL', 'ABORT', 'STOP', 'Q', 'QUEUE',
+    'PAUSE', 'MUTE', 'SNOOZE', 'UNPAUSE', 'UNMUTE', 'GO',
+    'WHEN', 'LIMIT', 'HELP', '?',
+  ]);
+  const reply = KNOWN.has(verb)
+    ? `Got it (${verb}) — picked up on the next poll, about a minute if the laptop is awake, on wake otherwise.`
+    : 'Noted — it lands in the inbox for the next session. Text HELP for the command list.';
 
   res.setHeader('Content-Type', 'text/xml');
   return res

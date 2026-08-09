@@ -1,4 +1,6 @@
 {
-  "name": "sms-bridge",
-  "private": true
+  "name": "textmeclaude-webhook",
+  "private": true,
+  "description": "Inbound SMS webhook. Validates and acknowledges; all work happens on the laptop.",
+  "type": "module"
 }
