@@ -1,0 +1,18 @@
+# Never commit real credentials or generated artefacts containing them.
+.twilio.env
+.env
+.env.local
+
+# The webhook's generated file embeds the live capability token and the
+# number hashes. Ignoring the template's output is not optional.
+webhook/api/sms.js
+webhook/.build-constants
+webhook/.vercel
+
+# Base64 deploy payloads are copies of the generated file — same secrets,
+# different encoding. This is the trap that catches people.
+*.b64
+
+node_modules/
+.DS_Store
+*.log
