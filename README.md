@@ -4,7 +4,7 @@ Control Claude Code by SMS. It tells you when you've hit a session limit and whe
 
 Saves you guessing and opens up other session-aware abilities for long-running projects.
 
-Claude can text me, and I can text it too, to ask what's running or to kill a job that's gone wrong, and there are a few other verbs for filing an idea or you can pause notifications/resume/etc. I've added quiet hours which you can adjust so you're not getting messages when you don't want to.
+Claude can text me, and I can text it too, to ask what's running or to kill a job that's gone wrong, and there are a few other verbs for filing an idea or you can pause notifications/unpause/etc. I've added quiet hours which you can adjust so you're not getting messages when you don't want to.
 
 None of it uses the model - when you're rate-limited Claude Code isn't running, so it can't be the thing that tells you you're rate-limited. This is shell scripts and the Twilio REST API, and it keeps working after Claude Code has stopped.
 
