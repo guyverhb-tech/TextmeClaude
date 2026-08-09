@@ -148,7 +148,19 @@ printf '%s\n' "$NEW" | while IFS="$(printf '\t')" read -r SID BODY; do
       fi
       continue
     fi
+    # Report what actually happened. Claiming success when the write failed is
+    # worse than failing — you would never go looking for the missing task.
+    if [ ! -x "$HOME/.claude/bin/queue.sh" ]; then
+      log "Q — queue.sh missing, nothing filed"
+      "$HOME/.claude/bin/sms-send.sh" "Claude: can't queue — bin/queue.sh isn't installed. Re-run install.sh. Your text is in the inbox." 2>/dev/null
+      continue
+    fi
     ID="$("$HOME/.claude/bin/queue.sh" add "$REPO" "$TASKTXT" --draft "$TASKTXT" 2>/dev/null | head -1 | sed 's/^queued: //')"
+    if [ -z "$ID" ]; then
+      log "Q — queue.sh failed for '$TASKTXT' in $REPO"
+      "$HOME/.claude/bin/sms-send.sh" "Claude: couldn't queue that — see the drain log. Your text is in the inbox." 2>/dev/null
+      continue
+    fi
     log "Q — drafted '$TASKTXT' in $(basename "$REPO")"
     "$HOME/.claude/bin/sms-send.sh" "Claude: queued as DRAFT in $(basename "$REPO"). Won't run until you add acceptance criteria at a desk. queue.sh list" 2>/dev/null
     continue

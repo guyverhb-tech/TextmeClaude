@@ -38,7 +38,7 @@ for ev in list(h):
     if not h[ev]: del h[ev]
 json.dump(d, open(p,"w"), indent=2); print("  removed the hook from settings.json")
 PY
-  for f in sms-drain.sh sms-send.sh sms-control.sh setup-twilio.sh; do rm -f "$DEST/bin/$f"; done
+  for f in sms-drain.sh sms-send.sh sms-control.sh setup-twilio.sh queue.sh; do rm -f "$DEST/bin/$f"; done
   rm -f "$DEST/hooks/limit-notify.sh"
   say "scripts" "removed"
   echo
@@ -59,7 +59,8 @@ install -m 644 "$SRC/hooks/lib/json.sh"     "$DEST/hooks/lib/json.sh"
 say "hooks/limit-notify.sh" "installed"
 
 FILES="sms-send.sh sms-control.sh setup-twilio.sh"
-[ "$MODE" = "full" ] && FILES="$FILES sms-drain.sh"
+# queue.sh backs the Q verb; without it Q silently files nothing.
+[ "$MODE" = "full" ] && FILES="$FILES sms-drain.sh queue.sh"
 for f in $FILES; do install -m 755 "$SRC/bin/$f" "$DEST/bin/$f"; done
 say "bin/ ($(echo $FILES | wc -w | tr -d ' ') scripts)" "installed"
 
