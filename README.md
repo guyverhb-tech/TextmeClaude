@@ -56,6 +56,12 @@ Un-muting is `UNPAUSE` rather than `RESUME` because `RESUME` is already the stat
 
 `Q` only ever creates a draft. A one-line text isn't a specification. I'd rather it sat in the queue until I've written acceptance criteria than have an agent burn a whole reset window guessing what I meant.
 
+## Custom handlers
+
+Anything that isn't a verb can also be offered to your own scripts. Drop an executable into `~/.claude/sms-handlers/` (or point `SMS_HANDLER_DIR` in `~/.claude/.twilio.env` somewhere else) and the drain invokes each one in lexical order with the message body as a single argument and the message SID in `TEXTME_SMS_SID`. Exit 0 means handled — later handlers aren't offered that message. Any other exit, a missing directory, or a non-executable file falls through to the default behaviour, and the message lands in the inbox file first either way, so a broken handler can't lose a text.
+
+Handlers run with stdin closed and their output goes to the drain log. There's no per-handler timeout — bound your own runtime, or a slow handler delays the poll. Verbs are consumed before handlers ever see a message, so a handler can't shadow `KILL`.
+
 ## Setup
 
 macOS, bash, curl, python3, Claude Code, and a Twilio account.

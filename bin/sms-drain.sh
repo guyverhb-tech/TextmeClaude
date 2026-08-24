@@ -242,6 +242,25 @@ EOF
     else
       "$HOME/.claude/bin/sms-send.sh" "Claude: got R, but unattended.sh is missing — note logged to the inbox instead." 2>/dev/null
     fi
+    continue
+  fi
+
+  # Custom handlers: offer any non-verb message to executables in
+  # SMS_HANDLER_DIR (lexical order), body as a single argument, SID in
+  # TEXTME_SMS_SID, stdin from /dev/null so a handler can never eat the
+  # message pipe above. Exit 0 = handled, stop offering. Anything else —
+  # missing dir, non-executable entry, non-zero exit — falls through to the
+  # default behaviour (the inbox append already happened). No per-handler
+  # timeout: bound your own runtime; the stale-lock check is the backstop.
+  HDIR="${SMS_HANDLER_DIR:-$HOME/.claude/sms-handlers}"
+  if [ -d "$HDIR" ]; then
+    for HANDLER in "$HDIR"/*; do
+      [ -f "$HANDLER" ] && [ -x "$HANDLER" ] || continue
+      if TEXTME_SMS_SID="$SID" "$HANDLER" "$BODY" < /dev/null >> "$LOG" 2>&1; then
+        log "handler $(basename "$HANDLER") handled $SID"
+        break
+      fi
+    done
   fi
 done
 
