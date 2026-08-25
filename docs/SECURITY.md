@@ -53,6 +53,35 @@ mute, and a note appears in a file. Annoying, recoverable, not dangerous.
 **Do not add a verb that starts irreversible work.** A `DEPLOY` or `MERGE` verb
 would make every layer above load-bearing, and layer 3 is a phone number.
 
+## Custom handlers move that boundary, and you own where it lands
+
+The paragraph above describes the shipped verbs. Once you put an executable in
+`SMS_HANDLER_DIR`, the worst case for a spoofed text is no longer bounded by
+this repo — it is whatever your handler does with an attacker-chosen argument.
+Nothing here can constrain that, so the rule for verbs becomes the rule for
+handlers: **keep them read-only or stop-shaped.**
+
+What the drain does guarantee:
+
+- Verbs are consumed first, so a handler cannot shadow `KILL` or `PAUSE`.
+- The message is appended to the inbox file *before* any handler runs, so a
+  broken handler cannot make a text disappear.
+- Handlers receive the body as a single argument, never as a shell string, and
+  run with stdin closed so one cannot consume the message pipe behind it.
+- A missing directory, a non-executable file, or a non-zero exit falls through
+  to the default behaviour. Handler failure is inert, not fatal.
+
+What it does not:
+
+- **No sandbox.** A handler runs as you, with your environment and your files.
+- **No timeout.** A handler that hangs delays the poll until the 15-minute
+  stale-lock check clears it.
+- **No validation of the body.** Treat that argument as hostile input — it
+  arrived over the channel this document assumes is spoofable.
+
+Handlers are off until you create the directory. That is deliberate: a default
+install keeps the bounded worst case described above.
+
 ## What is not protected
 
 - **Your Twilio auth token can send messages and spend money.** It lives in
