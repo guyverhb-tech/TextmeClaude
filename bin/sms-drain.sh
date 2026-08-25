@@ -20,7 +20,9 @@
 #                 desk before the overnight runner will touch it)
 #   WHEN        — when does the session limit reset?
 #   HELP        — the verb list
-#   anything    — appended to ~/.claude/autonomous/sms-inbox.md + notification
+#   anything    — appended to ~/.claude/autonomous/sms-inbox.md + notification,
+#                 then offered to executables in SMS_HANDLER_DIR (default
+#                 ~/.claude/sms-handlers), lexical order, first exit 0 wins
 #
 # Only messages From=TWILIO_TO (you) To=TWILIO_FROM (the bridge number) are
 # ever considered — same allowlist as the webhook, enforced independently here.
